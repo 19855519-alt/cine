@@ -1,0 +1,2049 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TravelGo Premium - Reservas</title>
+
+<link rel="stylesheet"
+href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    scroll-behavior:smooth;
+}
+
+body{
+    font-family:Arial, sans-serif;
+    background:#f3f6fa;
+    color:#172033;
+}
+
+/* LOGIN */
+#loginPage{
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:
+    linear-gradient(rgba(0,35,80,.8),rgba(0,10,30,.9)),
+    url("https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=1800&q=80");
+    background-size:cover;
+    background-position:center;
+}
+
+.login-box,
+.register-box{
+    width:400px;
+    max-width:92%;
+    background:white;
+    padding:35px;
+    border-radius:18px;
+    box-shadow:0 15px 50px rgba(0,0,0,.4);
+    text-align:center;
+}
+
+.login-logo{
+    font-size:34px;
+    font-weight:bold;
+    color:#087fdb;
+    margin-bottom:10px;
+}
+
+.login-box h2,
+.register-box h2{
+    margin-bottom:25px;
+}
+
+.login-box input,
+.register-box input{
+    width:100%;
+    padding:14px;
+    margin-bottom:14px;
+    border:1px solid #ccc;
+    border-radius:7px;
+    font-size:16px;
+}
+
+.login-btn{
+    width:100%;
+    padding:14px;
+    border:0;
+    border-radius:7px;
+    background:#087fdb;
+    color:white;
+    font-size:16px;
+    font-weight:bold;
+    cursor:pointer;
+    margin-bottom:10px;
+}
+
+.login-btn:hover{
+    background:#0565ad;
+}
+
+.create-btn{
+    background:#172033;
+}
+
+.demo{
+    margin-top:15px;
+    background:#eef7ff;
+    padding:12px;
+    border-radius:8px;
+    font-size:14px;
+}
+
+.login-message{
+    margin-top:12px;
+    color:#d00000;
+    font-weight:bold;
+}
+
+#registerPage{
+    display:none;
+    min-height:100vh;
+    justify-content:center;
+    align-items:center;
+    background:
+    linear-gradient(rgba(0,35,80,.8),rgba(0,10,30,.9)),
+    url("https://images.unsplash.com/photo-1500534623283-312aade485b7?auto=format&fit=crop&w=1800&q=80");
+    background-size:cover;
+}
+
+.back-login{
+    color:#087fdb;
+    cursor:pointer;
+    margin-top:10px;
+}
+
+/* MAIN */
+#mainPage{
+    display:none;
+}
+
+header{
+    position:fixed;
+    top:0;
+    width:100%;
+    height:70px;
+    background:white;
+    z-index:1000;
+    box-shadow:0 2px 15px rgba(0,0,0,.12);
+}
+
+nav{
+    max-width:1200px;
+    height:70px;
+    margin:auto;
+    padding:0 20px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+}
+
+.logo{
+    color:#087fdb;
+    font-size:27px;
+    font-weight:bold;
+}
+
+.logo span{
+    color:#172033;
+}
+
+nav ul{
+    display:flex;
+    gap:22px;
+    list-style:none;
+}
+
+nav a{
+    text-decoration:none;
+    color:#172033;
+    font-weight:bold;
+}
+
+nav a:hover{
+    color:#087fdb;
+}
+
+.logout{
+    border:0;
+    background:#e63946;
+    color:white;
+    padding:9px 15px;
+    border-radius:6px;
+    cursor:pointer;
+}
+
+/* HERO */
+.hero{
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    padding:100px 8% 50px;
+    color:white;
+    background:
+    linear-gradient(rgba(0,50,100,.65),rgba(0,15,40,.85)),
+    url("https://images.unsplash.com/photo-1488085061387-422e29b40080?auto=format&fit=crop&w=1800&q=80");
+    background-size:cover;
+    background-position:center;
+}
+
+.hero-content{
+    max-width:700px;
+}
+
+.hero h1{
+    font-size:65px;
+    margin-bottom:20px;
+}
+
+.hero h1 span{
+    color:#52c7ff;
+}
+
+.hero p{
+    font-size:21px;
+    line-height:1.6;
+    margin-bottom:30px;
+}
+
+.hero-btn{
+    display:inline-block;
+    background:#087fdb;
+    color:white;
+    padding:15px 25px;
+    text-decoration:none;
+    border-radius:7px;
+    font-weight:bold;
+}
+
+/* SECTIONS */
+section{
+    padding:90px 8%;
+}
+
+.title{
+    text-align:center;
+    font-size:38px;
+    margin-bottom:40px;
+}
+
+.title span{
+    color:#087fdb;
+}
+
+/* MAP */
+.map-section{
+    background:white;
+}
+
+.map-container{
+    max-width:1200px;
+    margin:auto;
+}
+
+.search-box{
+    max-width:900px;
+    margin:0 auto 20px;
+    display:flex;
+    gap:10px;
+}
+
+.search-box input{
+    flex:1;
+    padding:14px;
+    border:1px solid #ccc;
+    border-radius:7px;
+}
+
+.search-box button{
+    padding:14px 18px;
+    border:0;
+    border-radius:7px;
+    background:#087fdb;
+    color:white;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+#map{
+    height:500px;
+    width:100%;
+    border-radius:15px;
+}
+
+.map-info{
+    margin-top:20px;
+    padding:20px;
+    border-radius:10px;
+    background:#eef7ff;
+    line-height:2;
+}
+
+.map-info strong{
+    color:#087fdb;
+}
+
+/* RESERVA */
+.reservation{
+    background:#f3f6fa;
+}
+
+.reservation-container{
+    max-width:1100px;
+    margin:auto;
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:30px;
+}
+
+.card{
+    background:white;
+    padding:30px;
+    border-radius:15px;
+    box-shadow:0 5px 20px rgba(0,0,0,.08);
+}
+
+.card h3{
+    margin-bottom:25px;
+    font-size:25px;
+}
+
+.form-group{
+    margin-bottom:18px;
+}
+
+.form-group label{
+    display:block;
+    font-weight:bold;
+    margin-bottom:7px;
+}
+
+.form-group input,
+.form-group select{
+    width:100%;
+    padding:13px;
+    border:1px solid #ccc;
+    border-radius:7px;
+    font-size:16px;
+}
+
+.calculate-btn{
+    width:100%;
+    padding:15px;
+    border:0;
+    border-radius:7px;
+    background:#087fdb;
+    color:white;
+    font-size:16px;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+/* PRICE */
+.price-card{
+    color:white;
+    background:linear-gradient(135deg,#087fdb,#002c57);
+}
+
+.price{
+    font-size:55px;
+    font-weight:bold;
+    margin:20px 0;
+}
+
+.price-details{
+    line-height:2;
+}
+
+.price-details strong{
+    color:#8ee1ff;
+}
+
+.reserve-btn{
+    width:100%;
+    padding:15px;
+    margin-top:25px;
+    border:0;
+    border-radius:7px;
+    background:white;
+    color:#087fdb;
+    font-weight:bold;
+    font-size:16px;
+    cursor:pointer;
+}
+
+/* ASIENTOS */
+.seats-section{
+    background:white;
+}
+
+.seats-container{
+    max-width:800px;
+    margin:auto;
+    text-align:center;
+}
+
+.seat-info{
+    margin-bottom:25px;
+}
+
+.seat-map{
+    display:grid;
+    grid-template-columns:repeat(5,1fr);
+    gap:12px;
+    max-width:500px;
+    margin:30px auto;
+}
+
+.seat{
+    padding:13px 5px;
+    border:0;
+    border-radius:8px;
+    background:#22c55e;
+    color:white;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+.seat:hover{
+    transform:scale(1.05);
+}
+
+.seat.selected{
+    background:#087fdb;
+}
+
+.seat.occupied{
+    background:#dc2626;
+    cursor:not-allowed;
+}
+
+.seat.driver{
+    background:#172033;
+}
+
+.seat-legend{
+    display:flex;
+    justify-content:center;
+    gap:20px;
+    flex-wrap:wrap;
+}
+
+.legend{
+    display:flex;
+    align-items:center;
+    gap:7px;
+}
+
+.legend-box{
+    width:20px;
+    height:20px;
+    border-radius:5px;
+}
+
+.available{
+    background:#22c55e;
+}
+
+.selected-box{
+    background:#087fdb;
+}
+
+.occupied-box{
+    background:#dc2626;
+}
+
+/* HISTORIAL */
+.history{
+    background:#f3f6fa;
+}
+
+.history-container{
+    max-width:1000px;
+    margin:auto;
+}
+
+.reservation-item{
+    background:white;
+    padding:20px;
+    border-radius:12px;
+    margin-bottom:15px;
+    box-shadow:0 3px 10px rgba(0,0,0,.08);
+}
+
+.reservation-item h3{
+    color:#087fdb;
+    margin-bottom:10px;
+}
+
+.reservation-item p{
+    margin:5px 0;
+}
+
+/* CONTACT */
+.contact{
+    background:white;
+}
+
+.contact-container{
+    max-width:900px;
+    margin:auto;
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:30px;
+}
+
+.contact-box{
+    background:#f3f6fa;
+    padding:25px;
+    border-radius:12px;
+    line-height:2;
+}
+
+.contact-box h3{
+    color:#087fdb;
+}
+
+/* PAYMENT */
+#paymentModal{
+    display:none;
+    position:fixed;
+    inset:0;
+    z-index:3000;
+    background:rgba(0,0,0,.75);
+    justify-content:center;
+    align-items:center;
+    overflow:auto;
+}
+
+.payment-box{
+    width:450px;
+    max-width:92%;
+    background:white;
+    padding:30px;
+    border-radius:15px;
+}
+
+.payment-box h2{
+    color:#087fdb;
+    margin-bottom:20px;
+}
+
+.payment-box input{
+    width:100%;
+    padding:13px;
+    margin:7px 0;
+    border:1px solid #ccc;
+    border-radius:7px;
+}
+
+.pay-btn{
+    width:100%;
+    margin-top:15px;
+    padding:14px;
+    border:0;
+    border-radius:7px;
+    background:#16a34a;
+    color:white;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+.close-btn{
+    width:100%;
+    margin-top:8px;
+    padding:12px;
+    border:0;
+    border-radius:7px;
+    background:#ddd;
+    cursor:pointer;
+}
+
+/* TICKET */
+#ticketModal{
+    display:none;
+    position:fixed;
+    inset:0;
+    z-index:4000;
+    background:rgba(0,0,0,.75);
+    justify-content:center;
+    align-items:center;
+}
+
+.ticket{
+    background:white;
+    width:500px;
+    max-width:92%;
+    padding:30px;
+    border-radius:15px;
+}
+
+.ticket h2{
+    color:#087fdb;
+    margin-bottom:20px;
+}
+
+.ticket-data{
+    line-height:2;
+    background:#f3f6fa;
+    padding:20px;
+    border-radius:10px;
+}
+
+.ticket-btn{
+    width:100%;
+    padding:13px;
+    margin-top:15px;
+    border:0;
+    border-radius:7px;
+    cursor:pointer;
+    font-weight:bold;
+}
+
+.close-ticket{
+    background:#ddd;
+}
+
+.print-ticket{
+    background:#087fdb;
+    color:white;
+}
+
+/* FOOTER */
+footer{
+    background:#101827;
+    color:white;
+    padding:30px;
+    text-align:center;
+}
+
+footer span{
+    color:#52c7ff;
+}
+
+/* RESPONSIVE */
+@media(max-width:800px){
+
+    nav ul{
+        display:none;
+    }
+
+    .hero h1{
+        font-size:45px;
+    }
+
+    .reservation-container,
+    .contact-container{
+        grid-template-columns:1fr;
+    }
+
+    .search-box{
+        flex-direction:column;
+    }
+
+    .seat-map{
+        grid-template-columns:repeat(4,1fr);
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN -->
+<div id="loginPage">
+<div class="login-box">
+
+<div class="login-logo">✈️ TravelGo</div>
+
+<h2>Iniciar sesión</h2>
+
+<input id="loginEmail"
+type="email"
+placeholder="Correo electrónico">
+
+<input id="loginPassword"
+type="password"
+placeholder="Contraseña">
+
+<button class="login-btn"
+onclick="iniciarSesion()">
+Iniciar sesión
+</button>
+
+<button class="login-btn create-btn"
+onclick="mostrarRegistro()">
+Crear cuenta
+</button>
+
+<div class="demo">
+<b>Cuenta de demostración</b><br>
+Correo: demo@travelgo.com<br>
+Contraseña: <b>12345</b>
+</div>
+
+<p id="loginMessage"
+class="login-message"></p>
+
+</div>
+</div>
+
+<!-- REGISTRO -->
+<div id="registerPage">
+<div class="register-box">
+
+<div class="login-logo">✈️ TravelGo</div>
+
+<h2>Crear cuenta</h2>
+
+<input id="registerName"
+type="text"
+placeholder="Nombre completo">
+
+<input id="registerEmail"
+type="email"
+placeholder="Correo electrónico">
+
+<input id="registerPassword"
+type="password"
+placeholder="Contraseña">
+
+<button class="login-btn"
+onclick="crearCuenta()">
+Crear cuenta
+</button>
+
+<p class="back-login"
+onclick="volverLogin()">
+← Ya tengo una cuenta
+</p>
+
+<p id="registerMessage"
+class="login-message"></p>
+
+</div>
+</div>
+
+<!-- MAIN -->
+<div id="mainPage">
+
+<header>
+<nav>
+
+<div class="logo">
+✈️ Travel<span>Go</span>
+</div>
+
+<ul>
+<li><a href="#inicio">Inicio</a></li>
+<li><a href="#mapa">Mapa</a></li>
+<li><a href="#reservar">Reservar</a></li>
+<li><a href="#asientos">Asientos</a></li>
+<li><a href="#historial">Reservas</a></li>
+<li><a href="#contacto">Contacto</a></li>
+</ul>
+
+<button class="logout"
+onclick="cerrarSesion()">
+Salir
+</button>
+
+</nav>
+</header>
+
+<!-- HERO -->
+<section class="hero" id="inicio">
+
+<div class="hero-content">
+
+<h1>
+Tu próximo viaje
+<span>comienza aquí</span>
+</h1>
+
+<p>
+Busca tu destino, calcula el precio,
+elige tu asiento y realiza tu reserva.
+</p>
+
+<a href="#mapa"
+class="hero-btn">
+🌎 Explorar destinos
+</a>
+
+</div>
+</section>
+
+<!-- MAPA -->
+<section class="map-section" id="mapa">
+
+<div class="map-container">
+
+<h2 class="title">
+🌎 Explora el <span>mundo</span>
+</h2>
+
+<div class="search-box">
+
+<input id="destinoBusqueda"
+placeholder="Ejemplo: París, Francia">
+
+<button onclick="buscarDestino()">
+🔎 Buscar
+</button>
+
+<button onclick="obtenerUbicacion()">
+📍 Mi ubicación
+</button>
+
+</div>
+
+<div id="map"></div>
+
+<div class="map-info">
+
+<p>
+<strong>Origen:</strong>
+<span id="origenTexto">No seleccionado</span>
+</p>
+
+<p>
+<strong>Destino:</strong>
+<span id="destinoTexto">No seleccionado</span>
+</p>
+
+<p>
+<strong>Distancia:</strong>
+<span id="distanciaTexto">0 km</span>
+</p>
+
+</div>
+</div>
+</section>
+
+<!-- RESERVA -->
+<section class="reservation" id="reservar">
+
+<h2 class="title">
+✈️ Realiza tu <span>reserva</span>
+</h2>
+
+<div class="reservation-container">
+
+<div class="card">
+
+<h3>Datos del viaje</h3>
+
+<div class="form-group">
+<label>Nombre</label>
+<input id="viajero"
+placeholder="Nombre del pasajero">
+</div>
+
+<div class="form-group">
+<label>Fecha del viaje</label>
+<input type="date" id="fechaViaje">
+</div>
+
+<div class="form-group">
+<label>Transporte</label>
+
+<select id="transporte">
+
+<option value="1">
+🚌 Autobús
+</option>
+
+<option value="1.8">
+🚗 Transporte privado
+</option>
+
+<option value="3">
+✈️ Avión
+</option>
+
+<option value="4.5">
+🚀 Viaje premium
+</option>
+
+</select>
+</div>
+
+<div class="form-group">
+
+<label>Pasajeros</label>
+
+<input
+type="number"
+id="cantidadPasajeros"
+value="1"
+min="1"
+max="5"
+onchange="crearAsientos()">
+
+</div>
+
+<button class="calculate-btn"
+onclick="calcularPrecio()">
+💰 CALCULAR PRECIO
+</button>
+
+</div>
+
+<div class="card price-card">
+
+<h3>Precio estimado</h3>
+
+<div class="price">
+$<span id="precio">0.00</span>
+</div>
+
+<div class="price-details">
+
+<p>
+<strong>Destino:</strong>
+<span id="precioDestino">
+No seleccionado
+</span>
+</p>
+
+<p>
+<strong>Distancia:</strong>
+<span id="precioDistancia">
+0 km
+</span>
+</p>
+
+<p>
+<strong>Pasajeros:</strong>
+<span id="precioPasajeros">1</span>
+</p>
+
+<p>
+<strong>Asiento:</strong>
+<span id="asientoElegido">
+Ninguno
+</span>
+</p>
+
+<p>
+<strong>Servicio:</strong>
+<span>TravelGo Premium</span>
+</p>
+
+</div>
+
+<button class="reserve-btn"
+onclick="abrirPago()">
+💳 RESERVAR Y PAGAR
+</button>
+
+</div>
+</div>
+</section>
+
+<!-- ASIENTOS -->
+<section class="seats-section" id="asientos">
+
+<h2 class="title">
+💺 Selecciona tu <span>asiento</span>
+</h2>
+
+<div class="seats-container">
+
+<div class="seat-info">
+Selecciona un asiento disponible.
+<br>
+<strong>30 asientos disponibles por viaje.</strong>
+</div>
+
+<div id="seatMap" class="seat-map"></div>
+
+<div class="seat-legend">
+
+<div class="legend">
+<div class="legend-box available"></div>
+Disponible
+</div>
+
+<div class="legend">
+<div class="legend-box selected-box"></div>
+Seleccionado
+</div>
+
+<div class="legend">
+<div class="legend-box occupied-box"></div>
+Ocupado
+</div>
+
+</div>
+
+</div>
+</section>
+
+<!-- HISTORIAL -->
+<section class="history" id="historial">
+
+<h2 class="title">
+📋 Mis <span>reservas</span>
+</h2>
+
+<div class="history-container"
+id="historyContainer">
+
+</div>
+
+</section>
+
+<!-- CONTACTO -->
+<section class="contact" id="contacto">
+
+<h2 class="title">
+📞 <span>Contacto</span>
+</h2>
+
+<div class="contact-container">
+
+<div class="contact-box">
+
+<h3>TravelGo</h3>
+
+<p>📍 El Salvador</p>
+<p>📞 +503 2222-2222</p>
+<p>📧 contacto@travelgo.com</p>
+<p>🌎 Servicio internacional</p>
+
+</div>
+
+<div class="contact-box">
+
+<h3>Atención al cliente</h3>
+
+<p>
+Nuestro equipo está disponible para
+ayudarte a planificar tu próximo viaje.
+</p>
+
+<br>
+
+<button class="calculate-btn"
+onclick="alert('Un agente de TravelGo se comunicará contigo.')">
+Contactar agente
+</button>
+
+</div>
+
+</div>
+</section>
+
+<footer>
+
+<p>
+© 2026
+<span>TravelGo Premium</span>
+| Proyecto educativo
+</p>
+
+</footer>
+
+</div>
+
+<!-- PAGO -->
+<div id="paymentModal">
+
+<div class="payment-box">
+
+<h2>💳 Pago de reserva</h2>
+
+<p>
+Total:
+<strong>
+$<span id="pagoTotal">0.00</span>
+</strong>
+</p>
+
+<br>
+
+<input
+id="nombreTarjeta"
+placeholder="Nombre del titular">
+
+<input
+id="numeroTarjeta"
+placeholder="Número de tarjeta"
+maxlength="19">
+
+<input
+id="fechaTarjeta"
+placeholder="MM/AA"
+maxlength="5">
+
+<input
+id="cvv"
+placeholder="CVV"
+maxlength="4"
+type="password">
+
+<button class="pay-btn"
+onclick="procesarPago()">
+💳 CONFIRMAR RESERVA
+</button>
+
+<button class="close-btn"
+onclick="cerrarPago()">
+Cancelar
+</button>
+
+</div>
+</div>
+
+<!-- TICKET -->
+<div id="ticketModal">
+
+<div class="ticket">
+
+<h2>🎫 Reserva confirmada</h2>
+
+<div class="ticket-data">
+
+<p>
+<strong>Código:</strong>
+<span id="ticketCodigo"></span>
+</p>
+
+<p>
+<strong>Pasajero:</strong>
+<span id="ticketNombre"></span>
+</p>
+
+<p>
+<strong>Destino:</strong>
+<span id="ticketDestino"></span>
+</p>
+
+<p>
+<strong>Fecha:</strong>
+<span id="ticketFecha"></span>
+</p>
+
+<p>
+<strong>Transporte:</strong>
+<span id="ticketTransporte"></span>
+</p>
+
+<p>
+<strong>Pasajeros:</strong>
+<span id="ticketPasajeros"></span>
+</p>
+
+<p>
+<strong>Asiento:</strong>
+<span id="ticketAsiento"></span>
+</p>
+
+<p>
+<strong>Total:</strong>
+$<span id="ticketTotal"></span>
+</p>
+
+</div>
+
+<button class="ticket-btn print-ticket"
+onclick="window.print()">
+🖨️ Imprimir comprobante
+</button>
+
+<button class="ticket-btn close-ticket"
+onclick="cerrarTicket()">
+Cerrar
+</button>
+
+</div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+
+/* =========================================
+CUENTAS
+========================================= */
+
+let cuentas =
+JSON.parse(localStorage.getItem("travelgoCuentas")) || [];
+
+if(cuentas.length === 0){
+
+    cuentas.push({
+        nombre:"Usuario Demo",
+        correo:"demo@travelgo.com",
+        password:"12345"
+    });
+
+    guardarCuentas();
+}
+
+function guardarCuentas(){
+
+    localStorage.setItem(
+        "travelgoCuentas",
+        JSON.stringify(cuentas)
+    );
+}
+
+/* =========================================
+REGISTRO
+========================================= */
+
+function mostrarRegistro(){
+
+    loginPage.style.display="none";
+    registerPage.style.display="flex";
+}
+
+function volverLogin(){
+
+    registerPage.style.display="none";
+    loginPage.style.display="flex";
+}
+
+function crearCuenta(){
+
+    let nombre=registerName.value.trim();
+    let correo=registerEmail.value.trim();
+    let password=registerPassword.value;
+
+    if(!nombre || !correo || !password){
+
+        registerMessage.innerText=
+        "Completa todos los campos.";
+
+        return;
+    }
+
+    if(password.length < 5){
+
+        registerMessage.innerText=
+        "La contraseña debe tener mínimo 5 caracteres.";
+
+        return;
+    }
+
+    if(cuentas.some(c=>c.correo===correo)){
+
+        registerMessage.innerText=
+        "Ese correo ya está registrado.";
+
+        return;
+    }
+
+    cuentas.push({
+        nombre,
+        correo,
+        password
+    });
+
+    guardarCuentas();
+
+    alert("🎉 Cuenta creada correctamente.");
+
+    registerName.value="";
+    registerEmail.value="";
+    registerPassword.value="";
+
+    volverLogin();
+}
+
+/* =========================================
+LOGIN
+========================================= */
+
+function iniciarSesion(){
+
+    let correo=loginEmail.value.trim();
+    let password=loginPassword.value;
+
+    let cuenta=cuentas.find(
+        c =>
+        c.correo===correo &&
+        c.password===password
+    );
+
+    if(!cuenta){
+
+        loginMessage.innerText=
+        "Correo o contraseña incorrectos.";
+
+        return;
+    }
+
+    localStorage.setItem(
+        "travelgoUsuario",
+        correo
+    );
+
+    loginPage.style.display="none";
+    mainPage.style.display="block";
+
+    viajero.value=cuenta.nombre;
+
+    cargarHistorial();
+    crearAsientos();
+
+    setTimeout(()=>{
+        mapa.invalidateSize();
+    },300);
+}
+
+function cerrarSesion(){
+
+    mainPage.style.display="none";
+    loginPage.style.display="flex";
+
+    loginEmail.value="";
+    loginPassword.value="";
+}
+
+/* =========================================
+MAPA
+========================================= */
+
+let mapa=L.map("map").setView([20,0],2);
+
+L.tileLayer(
+"https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+{
+attribution:"© OpenStreetMap contributors"
+}
+).addTo(mapa);
+
+let marcadorOrigen=null;
+let marcadorDestino=null;
+
+let origen=null;
+let destino=null;
+let distancia=0;
+
+mapa.on("click",function(e){
+
+    seleccionarDestino(
+        e.latlng.lat,
+        e.latlng.lng,
+        "Destino seleccionado"
+    );
+});
+
+function seleccionarDestino(lat,lon,nombre){
+
+    if(marcadorDestino)
+        mapa.removeLayer(marcadorDestino);
+
+    marcadorDestino=L.marker([lat,lon])
+    .addTo(mapa)
+    .bindPopup("<b>Destino</b><br>"+nombre)
+    .openPopup();
+
+    destino={
+        lat,
+        lon,
+        nombre
+    };
+
+    destinoTexto.innerText=nombre;
+
+    if(origen)
+        calcularDistancia();
+}
+
+function obtenerUbicacion(){
+
+    if(!navigator.geolocation){
+
+        alert("Tu navegador no permite ubicación.");
+        return;
+    }
+
+    navigator.geolocation.getCurrentPosition(
+
+    function(position){
+
+        let lat=position.coords.latitude;
+        let lon=position.coords.longitude;
+
+        origen={
+            lat,
+            lon,
+            nombre:"Mi ubicación"
+        };
+
+        if(marcadorOrigen)
+            mapa.removeLayer(marcadorOrigen);
+
+        marcadorOrigen=L.marker([lat,lon])
+        .addTo(mapa)
+        .bindPopup("📍 Tu ubicación")
+        .openPopup();
+
+        mapa.setView([lat,lon],10);
+
+        origenTexto.innerText="Mi ubicación";
+
+        if(destino)
+            calcularDistancia();
+    },
+
+    function(){
+
+        alert(
+        "No se pudo obtener tu ubicación. "+
+        "Permite la ubicación en el navegador."
+        );
+    });
+}
+
+async function buscarDestino(){
+
+    let texto=destinoBusqueda.value.trim();
+
+    if(!texto){
+
+        alert("Escribe un destino.");
+        return;
+    }
+
+    try{
+
+        let respuesta=await fetch(
+        "https://nominatim.openstreetmap.org/search?format=json&q="+
+        encodeURIComponent(texto)
+        );
+
+        let datos=await respuesta.json();
+
+        if(!datos.length){
+
+            alert("No se encontró el destino.");
+            return;
+        }
+
+        let lugar=datos[0];
+
+        seleccionarDestino(
+            parseFloat(lugar.lat),
+            parseFloat(lugar.lon),
+            lugar.display_name
+        );
+
+        mapa.setView(
+            [parseFloat(lugar.lat),parseFloat(lugar.lon)],
+            8
+        );
+
+    }catch(error){
+
+        alert("No fue posible buscar el destino.");
+    }
+}
+
+/* =========================================
+DISTANCIA
+========================================= */
+
+function calcularDistancia(){
+
+    if(!origen || !destino)
+        return;
+
+    const R=6371;
+
+    const lat1=origen.lat*Math.PI/180;
+    const lat2=destino.lat*Math.PI/180;
+
+    const dLat=
+    (destino.lat-origen.lat)*Math.PI/180;
+
+    const dLon=
+    (destino.lon-origen.lon)*Math.PI/180;
+
+    const a=
+    Math.sin(dLat/2)**2+
+    Math.cos(lat1)*
+    Math.cos(lat2)*
+    Math.sin(dLon/2)**2;
+
+    const c=
+    2*Math.atan2(
+        Math.sqrt(a),
+        Math.sqrt(1-a)
+    );
+
+    distancia=R*c;
+
+    distanciaTexto.innerText=
+    distancia.toFixed(0)+" km";
+
+    precioDistancia.innerText=
+    distancia.toFixed(0)+" km";
+}
+
+/* =========================================
+PRECIO
+========================================= */
+
+function calcularPrecio(){
+
+    if(!origen){
+
+        alert("Primero selecciona tu ubicación.");
+        return;
+    }
+
+    if(!destino){
+
+        alert("Primero selecciona un destino.");
+        return;
+    }
+
+    calcularDistancia();
+
+    let pasajeros=
+    parseInt(cantidadPasajeros.value);
+
+    let transporte=
+    parseFloat(document.getElementById("transporte").value);
+
+    /*
+    TARIFA DEL PROYECTO
+
+    Base + distancia + servicio premium.
+    */
+
+    let tarifaBase=250;
+    let precioKm=0.45;
+    let servicioPremium=500;
+
+    let subtotal=
+    tarifaBase+
+    distancia*precioKm+
+    servicioPremium;
+
+    let total=
+    subtotal*
+    transporte*
+    pasajeros;
+
+    if(total<1500)
+        total=1500;
+
+    precio.innerText=
+    total.toLocaleString(
+        "en-US",
+        {
+            minimumFractionDigits:2,
+            maximumFractionDigits:2
+        }
+    );
+
+    precioDestino.innerText=
+    destino.nombre;
+
+    precioPasajeros.innerText=
+    pasajeros;
+}
+
+/* =========================================
+ASIENTOS
+========================================= */
+
+let asientoSeleccionado=null;
+
+function obtenerClaveViaje(){
+
+    let fecha=fechaViaje.value || "sin-fecha";
+
+    let destinoClave=
+    destino ?
+    destino.nombre :
+    "sin-destino";
+
+    return fecha+"_"+destinoClave;
+}
+
+function obtenerAsientos(){
+
+    let clave=obtenerClaveViaje();
+
+    return JSON.parse(
+        localStorage.getItem(
+            "asientos_"+clave
+        )
+    ) || [];
+}
+
+function guardarAsientos(asientos){
+
+    localStorage.setItem(
+        "asientos_"+obtenerClaveViaje(),
+        JSON.stringify(asientos)
+    );
+}
+
+function crearAsientos(){
+
+    const mapaAsientos=
+    document.getElementById("seatMap");
+
+    mapaAsientos.innerHTML="";
+
+    let ocupados=obtenerAsientos();
+
+    for(let i=1;i<=30;i++){
+
+        let boton=document.createElement("button");
+
+        boton.className="seat";
+        boton.innerText="💺 "+i;
+
+        if(ocupados.includes(i)){
+
+            boton.classList.add("occupied");
+            boton.disabled=true;
+
+        }else{
+
+            boton.onclick=function(){
+
+                seleccionarAsiento(i,boton);
+            };
+        }
+
+        mapaAsientos.appendChild(boton);
+    }
+}
+
+function seleccionarAsiento(numero,boton){
+
+    document.querySelectorAll(".seat.selected")
+    .forEach(
+        s=>s.classList.remove("selected")
+    );
+
+    boton.classList.add("selected");
+
+    asientoSeleccionado=numero;
+
+    asientoElegido.innerText=
+    "Asiento "+numero;
+}
+
+fechaViaje.addEventListener(
+"change",
+crearAsientos
+);
+
+/* =========================================
+PAGO / RESERVA
+========================================= */
+
+function abrirPago(){
+
+    if(precio.innerText==="0.00"){
+
+        alert("Primero calcula el precio.");
+        return;
+    }
+
+    if(!viajero.value.trim()){
+
+        alert("Escribe el nombre del pasajero.");
+        return;
+    }
+
+    if(!fechaViaje.value){
+
+        alert("Selecciona la fecha del viaje.");
+        return;
+    }
+
+    if(!asientoSeleccionado){
+
+        alert("Selecciona un asiento.");
+        return;
+    }
+
+    let fechaSeleccionada=
+    new Date(fechaViaje.value+"T00:00:00");
+
+    let hoy=new Date();
+    hoy.setHours(0,0,0,0);
+
+    if(fechaSeleccionada<hoy){
+
+        alert(
+        "La fecha del viaje no puede ser anterior a hoy."
+        );
+
+        return;
+    }
+
+    pagoTotal.innerText=precio.innerText;
+
+    paymentModal.style.display="flex";
+}
+
+function cerrarPago(){
+
+    paymentModal.style.display="none";
+}
+
+/* =========================================
+VALIDACIÓN TARJETA
+========================================= */
+
+numeroTarjeta.addEventListener(
+"input",
+function(){
+
+    let valor=this.value
+    .replace(/\D/g,"")
+    .substring(0,16);
+
+    let grupos=
+    valor.match(/.{1,4}/g);
+
+    this.value=
+    grupos ?
+    grupos.join(" ") :
+    "";
+});
+
+fechaTarjeta.addEventListener(
+"input",
+function(){
+
+    let valor=this.value
+    .replace(/\D/g,"")
+    .substring(0,4);
+
+    if(valor.length>=3){
+
+        this.value=
+        valor.substring(0,2)+
+        "/"+
+        valor.substring(2);
+    }else{
+
+        this.value=valor;
+    }
+});
+
+/* =========================================
+PROCESAR RESERVA
+========================================= */
+
+function procesarPago(){
+
+    let nombre=
+    nombreTarjeta.value.trim();
+
+    let tarjeta=
+    numeroTarjeta.value.replace(/\D/g,"");
+
+    let fecha=
+    fechaTarjeta.value.trim();
+
+    let cvv=
+    document.getElementById("cvv").value.trim();
+
+    if(!nombre){
+
+        alert("Escribe el nombre del titular.");
+        return;
+    }
+
+    if(tarjeta.length!==16){
+
+        alert(
+        "El número de tarjeta debe tener 16 dígitos."
+        );
+
+        return;
+    }
+
+    if(!/^\d{2}\/\d{2}$/.test(fecha)){
+
+        alert("La fecha debe tener formato MM/AA.");
+        return;
+    }
+
+    if(!/^\d{3,4}$/.test(cvv)){
+
+        alert("El CVV no es válido.");
+        return;
+    }
+
+    let ocupados=obtenerAsientos();
+
+    if(ocupados.includes(asientoSeleccionado)){
+
+        alert(
+        "Ese asiento acaba de ser ocupado."
+        );
+
+        cerrarPago();
+        crearAsientos();
+
+        return;
+    }
+
+    ocupados.push(asientoSeleccionado);
+
+    guardarAsientos(ocupados);
+
+    let codigo=
+    "TG-"+Date.now().toString().slice(-8);
+
+    let reserva={
+
+        codigo:codigo,
+
+        usuario:
+        localStorage.getItem("travelgoUsuario"),
+
+        pasajero:
+        viajero.value.trim(),
+
+        destino:
+        destino.nombre,
+
+        distancia:
+        distancia.toFixed(0),
+
+        fecha:
+        fechaViaje.value,
+
+        transporte:
+        document.getElementById("transporte")
+        .selectedOptions[0].text,
+
+        pasajeros:
+        parseInt(cantidadPasajeros.value),
+
+        asiento:
+        asientoSeleccionado,
+
+        total:
+        precio.innerText,
+
+        fechaReserva:
+        new Date().toLocaleString("es-SV")
+    };
+
+    let reservas=
+    JSON.parse(
+        localStorage.getItem("travelgoReservas")
+    ) || [];
+
+    reservas.push(reserva);
+
+    localStorage.setItem(
+        "travelgoReservas",
+        JSON.stringify(reservas)
+    );
+
+    cerrarPago();
+
+    mostrarTicket(reserva);
+
+    asientoSeleccionado=null;
+
+    crearAsientos();
+
+    cargarHistorial();
+}
+
+/* =========================================
+TICKET
+========================================= */
+
+function mostrarTicket(reserva){
+
+    ticketCodigo.innerText=
+    reserva.codigo;
+
+    ticketNombre.innerText=
+    reserva.pasajero;
+
+    ticketDestino.innerText=
+    reserva.destino;
+
+    ticketFecha.innerText=
+    reserva.fecha;
+
+    ticketTransporte.innerText=
+    reserva.transporte;
+
+    ticketPasajeros.innerText=
+    reserva.pasajeros;
+
+    ticketAsiento.innerText=
+    "Asiento "+reserva.asiento;
+
+    ticketTotal.innerText=
+    reserva.total;
+
+    ticketModal.style.display="flex";
+}
+
+function cerrarTicket(){
+
+    ticketModal.style.display="none";
+}
+
+/* =========================================
+HISTORIAL
+========================================= */
+
+function cargarHistorial(){
+
+    let usuario=
+    localStorage.getItem("travelgoUsuario");
+
+    let reservas=
+    JSON.parse(
+        localStorage.getItem("travelgoReservas")
+    ) || [];
+
+    let misReservas=
+    reservas.filter(
+        r=>r.usuario===usuario
+    );
+
+    let contenedor=
+    document.getElementById(
+        "historyContainer"
+    );
+
+    if(!misReservas.length){
+
+        contenedor.innerHTML=
+        `
+        <div class="reservation-item">
+        <h3>No tienes reservas todavía</h3>
+        <p>
+        Cuando realices una reserva aparecerá aquí.
+        </p>
+        </div>
+        `;
+
+        return;
+    }
+
+    contenedor.innerHTML=
+    misReservas
+    .slice()
+    .reverse()
+    .map(r=>`
+
+        <div class="reservation-item">
+
+        <h3>
+        🎫 ${r.codigo}
+        </h3>
+
+        <p>
+        <strong>Destino:</strong>
+        ${r.destino}
+        </p>
+
+        <p>
+        <strong>Fecha:</strong>
+        ${r.fecha}
+        </p>
+
+        <p>
+        <strong>Asiento:</strong>
+        ${r.asiento}
+        </p>
+
+        <p>
+        <strong>Pasajeros:</strong>
+        ${r.pasajeros}
+        </p>
+
+        <p>
+        <strong>Total:</strong>
+        $${r.total}
+        </p>
+
+        </div>
+
+    `)
+    .join("");
+}
+
+/* =========================================
+FECHA MÍNIMA
+========================================= */
+
+let hoy=new Date();
+
+let yyyy=hoy.getFullYear();
+
+let mm=
+String(hoy.getMonth()+1)
+.padStart(2,"0");
+
+let dd=
+String(hoy.getDate())
+.padStart(2,"0");
+
+fechaViaje.min=
+`${yyyy}-${mm}-${dd}`;
+
+/* =========================================
+CARGAR SESIÓN
+========================================= */
+
+window.addEventListener(
+"load",
+function(){
+
+    crearAsientos();
+
+    let usuario=
+    localStorage.getItem("travelgoUsuario");
+
+    if(usuario){
+
+        let cuenta=
+        cuentas.find(
+            c=>c.correo===usuario
+        );
+
+        if(cuenta){
+
+            loginPage.style.display="none";
+            mainPage.style.display="block";
+
+            viajero.value=
+            cuenta.nombre;
+
+            cargarHistorial();
+
+            setTimeout(()=>{
+                mapa.invalidateSize();
+            },500);
+        }
+ }
+});
+</script>
+</body>
+</html>
